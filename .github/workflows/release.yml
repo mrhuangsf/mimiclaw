@@ -47,6 +47,9 @@ jobs:
           cp build/ota_data_initial.bin      "ota_data_initial-${VERSION}.bin"
           cp build/spiffs.bin                "spiffs-${VERSION}.bin"
 
+          # OTA partition image (fixed name, firmware looks for this exact filename)
+          cp build/mimiclaw.bin              "mimiclaw-ota.bin"
+
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
@@ -75,7 +78,15 @@ jobs:
 
             ### 3. OTA update (for devices already running MimiClaw)
 
-            Upload `mimiclaw-${{ github.ref_name }}.bin` via the OTA endpoint.
+            **Serial CLI:**
+            ```
+            set_gh_token <your-pat>
+            ota_check
+            ```
+            Device queries this Release, downloads `mimiclaw-ota.bin`, and restarts.
+            No USB cable needed — one command and done.
+
+            **Captive Portal:** `POST /ota` with multipart .bin upload.
 
             ### 4. First-time setup
 
@@ -90,6 +101,7 @@ jobs:
           files: |
             mimiclaw-full-${{ github.ref_name }}.bin
             mimiclaw-${{ github.ref_name }}.bin
+            mimiclaw-ota.bin
             bootloader-${{ github.ref_name }}.bin
             partition-table-${{ github.ref_name }}.bin
             ota_data_initial-${{ github.ref_name }}.bin

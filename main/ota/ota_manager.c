@@ -194,7 +194,6 @@ esp_err_t ota_update_from_url(const char *url)
         .buffer_size = 8192,      /* S3 有 PSRAM，开大 buffer */
         .buffer_size_tx = 2048,
         .crt_bundle_attach = esp_crt_bundle_attach,
-        .follow_redirects = 1,
     };
 
     esp_https_ota_config_t ota_cfg = {

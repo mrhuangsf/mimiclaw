@@ -615,6 +615,39 @@ static int cmd_cron_start(int argc, char **argv)
     return 1;
 }
 
+/* --- set_gh_token command (file-scope definition) --- */
+static struct { struct arg_str *token; struct arg_str *owner; struct arg_str *repo; struct arg_end *end; } gh_token_args = {0};
+
+static int cmd_set_gh_token(int argc, char **argv) {
+    int ne = arg_parse(argc, argv, (void **)&gh_token_args);
+    if (ne != 0) { arg_print_errors(stderr, gh_token_args.end, argv[0]); return 1; }
+    const char *tok = gh_token_args.token->count > 0 && gh_token_args.token->sval[0]
+                      ? gh_token_args.token->sval[0] : "";
+    const char *own = gh_token_args.owner->count > 0 && gh_token_args.owner->sval[0][0]
+                      ? gh_token_args.owner->sval[0] : NULL;
+    const char *rep = gh_token_args.repo->count > 0 && gh_token_args.repo->sval[0][0]
+                      ? gh_token_args.repo->sval[0] : NULL;
+    ota_save_gh_config(tok, own, rep);
+    if (tok[0]) printf("GitHub Token saved (len=%zu).\n", strlen(tok));
+    else printf("GitHub Token cleared.\n");
+    if (own) printf("Owner set to %s\n", own);
+    if (rep) printf("Repo set to %s\n", rep);
+    return 0;
+}
+
+/* --- ota_check command (file-scope definition) --- */
+static int cmd_ota_check(int argc, char **argv) {
+    (void)argc; (void)argv;
+    char msg[128] = {0};
+    printf("Checking GitHub Releases for newer firmware...\n");
+    esp_err_t ret = ota_check_and_update_from_github(true, msg, sizeof(msg));
+    printf("OTA result: %s -> %s\n", esp_err_to_name(ret), msg);
+    if (ret == ESP_ERR_NOT_FOUND) {
+        printf("Already up to date (" MIMI_FW_VERSION ").\n");
+    }
+    return (ret == ESP_OK || ret == ESP_ERR_NOT_FOUND) ? 0 : 1;
+}
+
 static int cmd_tool_exec(int argc, char **argv)
 {
     if (argc < 2) {
@@ -1077,27 +1110,11 @@ esp_err_t serial_cli_init(void)
     esp_console_cmd_register(&restart_cmd);
 
     /* ── set_gh_token ──────────────────────────────────────────── */
-    static struct { struct arg_str *token; struct arg_str *owner; struct arg_str *repo; struct arg_end *end; } gh_token_args = {0};
     gh_token_args.token = arg_str0(NULL, NULL, "<token>", "GitHub fine-grained PAT (leave empty to clear)");
     gh_token_args.owner = arg_str0(NULL, NULL, "<owner>", "Repo owner (default: memovai)");
     gh_token_args.repo  = arg_str0(NULL, NULL, "<repo>",  "Repo name (default: mimiclaw)");
     gh_token_args.end   = arg_end(3);
 
-    static int cmd_set_gh_token(int argc, char **argv) {
-        int ne = arg_parse(argc, argv, (void **)&gh_token_args);
-        if (ne != 0) { arg_print_errors(stderr, gh_token_args.end, argv[0]); return 1; }
-        const char *tok = gh_token_args.token->count > 0 ? gh_token_args.token->sval[0] : "";
-        const char *own = gh_token_args.owner->count > 0 && gh_token_args.owner->sval[0][0]
-                          ? gh_token_args.owner->sval[0] : NULL;
-        const char *rep = gh_token_args.repo->count > 0 && gh_token_args.repo->sval[0][0]
-                          ? gh_token_args.repo->sval[0] : NULL;
-        ota_save_gh_config(tok, own, rep);
-        if (tok[0]) printf("GitHub Token saved (len=%zu).\n", strlen(tok));
-        else printf("GitHub Token cleared.\n");
-        if (own) printf("Owner set to %s\n", own);
-        if (rep) printf("Repo set to %s\n", rep);
-        return 0;
-    }
     esp_console_cmd_t gh_token_cmd = {
         .command = "set_gh_token",
         .help = "Set GitHub token + optional owner/repo for OTA auto-update",
@@ -1107,17 +1124,6 @@ esp_err_t serial_cli_init(void)
     esp_console_cmd_register(&gh_token_cmd);
 
     /* ── ota_check ────────────────────────────────────────────── */
-    static int cmd_ota_check(int argc, char **argv) {
-        (void)argc; (void)argv;
-        char msg[128] = {0};
-        printf("Checking GitHub Releases for newer firmware...\n");
-        esp_err_t ret = ota_check_and_update_from_github(true, msg, sizeof(msg));
-        printf("OTA result: %s -> %s\n", esp_err_to_name(ret), msg);
-        if (ret == ESP_ERR_NOT_FOUND) {
-            printf("Already up to date (" MIMI_FW_VERSION ").\n");
-        }
-        return (ret == ESP_OK || ret == ESP_ERR_NOT_FOUND) ? 0 : 1;
-    }
     esp_console_cmd_t ota_check_cmd = {
         .command = "ota_check",
         .help = "Check GitHub Releases and OTA if newer version found",

@@ -24,6 +24,7 @@ idf_component_register(
         "tools/gpio_policy.c"
         "skills/skill_loader.c"
         "onboard/wifi_onboard.c"
+        "ota/ota_manager.c"
     INCLUDE_DIRS
         "."
     REQUIRES

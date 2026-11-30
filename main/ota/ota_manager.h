@@ -3,7 +3,9 @@
 #include "esp_err.h"
 #include <stdbool.h>
 
+#ifndef MIMI_FW_VERSION
 #define MIMI_FW_VERSION "0.1.0"
+#endif
 
 /**
  * Perform OTA firmware update from a direct HTTPS URL.

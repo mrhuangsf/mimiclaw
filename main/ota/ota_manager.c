@@ -22,7 +22,7 @@ static const char *TAG = "ota";
 
 /* 默认 owner/repo，release.yml 里的仓库 */
 #ifndef MIMI_GITHUB_OWNER
-#define MIMI_GITHUB_OWNER   "memovai"
+#define MIMI_GITHUB_OWNER   "mrhuangsf"
 #endif
 #ifndef MIMI_GITHUB_REPO
 #define MIMI_GITHUB_REPO    "mimiclaw"

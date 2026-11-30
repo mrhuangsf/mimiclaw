@@ -32,3 +32,8 @@ idf_component_register(
         esp_https_ota esp_event json spiffs console vfs app_update esp-tls
         esp_timer esp_websocket_client esp_driver_gpio
 )
+
+# 版本号由 CI 传入（idf.py -DMIMI_FW_VERSION=x.y.z build），用于 OTA 版本对比
+if(DEFINED MIMI_FW_VERSION)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE MIMI_FW_VERSION="${MIMI_FW_VERSION}")
+endif()

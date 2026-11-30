@@ -24,7 +24,7 @@ jobs:
         run: |
           . $IDF_PATH/export.sh
           idf.py set-target esp32s3
-          idf.py build
+          idf.py -DMIMI_FW_VERSION="${GITHUB_REF_NAME#v}" build
 
       - name: Prepare release artifacts
         shell: bash
